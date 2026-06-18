@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; cursor: grab; background-color: #2563eb; background-size: cover; background-position: center; background-repeat: no-repeat; }
+    body:hover { filter: brightness(0.92); }
+    body.dragging { cursor: grabbing; }
+  </style>
+</head>
+<body title="엣지 패널 — 클릭: 열기 · 드래그: 이동">
+  <script>
+    let down = false, moved = false, sx = 0, sy = 0;
+    const api = window.edgeAPI;
+
+    if (api && api.onHandleStyle) api.onHandleStyle((s) => {
+      document.body.style.backgroundColor = s.color || '#2563eb';
+      document.body.style.backgroundImage = s.image ? ('url(' + s.image + ')') : 'none';
+    });
+
+    document.body.addEventListener('pointerdown', (e) => {
+      down = true; moved = false; sx = e.screenX; sy = e.screenY;
+      try { document.body.setPointerCapture(e.pointerId); } catch (_) {}
+      if (api) api.handleDragStart();
+    });
+    document.body.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      if (Math.abs(e.screenX - sx) + Math.abs(e.screenY - sy) > 4) {
+        moved = true;
+        document.body.classList.add('dragging');
+      }
+      if (moved && api) api.handleDragMove(e.screenX, e.screenY);
+    });
+    document.body.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      down = false;
+      document.body.classList.remove('dragging');
+      try { document.body.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!api) return;
+      if (moved) api.handleDragEnd(); else api.toggle();
+    });
+  </script>
+</body>
+</html>
