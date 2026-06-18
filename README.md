@@ -53,19 +53,24 @@ scripts/
 
 ## 배포 / 자동 업데이트 (GitHub Releases)
 
-자동 업데이트는 **설치형 빌드**에서만 동작합니다(개발 모드 `npm start`에서는 비활성화). 첫 배포 절차:
+자동 업데이트는 **설치형 빌드**에서만 동작합니다(개발 모드 `npm start`에서는 비활성화).
+저장소 `wizbeee/edge-panel`(Public)는 생성·게시 완료. `build.publish`에 `releaseType: release`가
+지정돼 있어 `npm run publish` 한 번이면 **초안 없이 바로 공개 릴리스**가 됩니다.
 
-1. GitHub에 저장소 생성: `wizbeee/edge-panel`
-2. repo 권한이 있는 Personal Access Token을 환경변수로:
+**최초 설치**: [릴리스](https://github.com/wizbeee/edge-panel/releases/latest)의 **Edge Panel Setup x.x.x.exe** 실행.
+(코드 서명이 없어 SmartScreen이 뜨면 *추가 정보 → 실행*.)
+
+**새 버전 배포 (매번)**
+1. `package.json`의 `version`을 올린다 (예: `0.1.0` → `0.1.1`).
+2. GitHub 토큰을 환경변수로 (gh 로그인돼 있으면):
    ```powershell
-   $env:GH_TOKEN = "ghp_..."
+   $env:GH_TOKEN = gh auth token
    ```
-3. 의존성 설치(최초 1회, electron-builder 포함): `npm install`
-4. 새 버전 올릴 때마다 `package.json`의 `version`을 올린 뒤:
-   ```bash
-   npm run publish     # 빌드 + GitHub Releases 업로드(installer + latest.yml)
+3. 빌드 + 릴리스 업로드:
+   ```powershell
+   npm run publish     # dist\Edge Panel Setup x.x.x.exe + latest.yml → GitHub Releases
    ```
-5. 사용자는 릴리스의 **Edge Panel Setup x.x.x.exe** 로 최초 1회 설치.
-   이후 새 버전을 `publish`하면 앱이 실행 중 자동으로 받아 **"지금 재시작"** 안내 → 적용.
+
+실행 중인 설치본이 새 버전을 자동 감지·다운로드해 **"지금 재시작"** 안내 후 적용합니다.
 
 > 코드 서명이 없으면 설치 시 Windows SmartScreen 경고가 뜰 수 있으나(개인/교내용은 무방), 자동 업데이트 자체는 정상 동작합니다.
