@@ -71,9 +71,10 @@ CPU·RAM(os, 250ms 샘플 CPU%+RAM 막대), 네트워크(PowerShell: Get-NetAdap
   - **QR(40)** `qr:make`: `qrcode`(설치 완료) `QRCode.toDataURL` → `<img class="qr-img">`. 내용 `w.text`.
   - ⚠️ 디스크·네트워크는 메인 `psRun(script)` = PowerShell **base64 -EncodedCommand**(utf16le)로 호출(따옴표/이스케이프 회피). `os`·`qrcode`는 `main.js` 상단 require.
 
-## 배포 (자동 업데이트, 아직 미진행)
-- electron-updater 코드 내장(개발모드 비활성). `package.json` build=electron-builder, publish 대상 `github wizbeee/edge-panel`.
-- 첫 릴리스: GitHub에 `wizbeee/edge-panel` 생성 → `$env:GH_TOKEN=...` → `npm install`(electron-builder) → `npm run publish`. README "배포" 섹션 참고. (gh는 wizbeee로 로그인됨)
+## 배포 (자동 업데이트 ✅ 라이브)
+- **Public repo `wizbeee/edge-panel` 생성·푸시 완료**, 릴리스 **v0.1.0** 게시(installer + blockmap + latest.yml). electron-updater 정상: 설치본에서 시작 시+주기 확인 → 자동 다운로드 → "지금 재시작".
+- `package.json` build.publish에 **`releaseType: release`** 지정 → `npm run publish` 한 번이면 초안 없이 바로 공개(기본은 draft라 안 하면 수동 공개 필요했음).
+- 새 버전: `package.json` `version` ↑ → `$env:GH_TOKEN = gh auth token` → `npm run publish`. 코드서명 없음(설치 시 SmartScreen → 추가정보→실행; 자동업데이트엔 무관). 로컬 산출물 `dist\Edge Panel Setup x.x.x.exe`.
 - 참고: 사용자 GitHub에 `wizbeee/smart-teacher-desktop`(스마트 바탕화면, React, 비공개) — 테마/위젯 아이디어 원천.
 
 ## 주의/관례
