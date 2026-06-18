@@ -44,14 +44,27 @@ html, body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 14px 8px; flex: 0 0 auto;
 }
-#bar-title { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0.2px; }
-.bar-actions { display: flex; gap: 4px; }
+#bar-title { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0.2px; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-actions { display: flex; gap: 4px; align-items: center; flex: 0 0 auto; }
 .iconbtn {
   width: 32px; height: 32px; border: none; background: transparent; border-radius: 9px;
   color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
 .iconbtn:hover { background: var(--hover); color: var(--text); }
 .iconbtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* header favorite buttons */
+.fav-bar { display: inline-flex; align-items: center; gap: 2px; }
+.fav-btn { width: 28px; height: 28px; border-radius: 8px; }
+.fav-btn.empty { opacity: 0.55; }
+.fav-btn .fav-num { font-size: 12px; font-weight: 700; }
+.fav-btn svg { width: 17px; height: 17px; }
+.fav-btn.added { color: var(--accent); transform: scale(1.12); transition: transform 0.12s; }
+/* favorite config in settings */
+.fav-config { display: flex; flex-direction: column; gap: 6px; }
+.fav-cfg-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.fav-cfg-item > span { width: 16px; text-align: center; font-weight: 700; color: var(--accent); flex: 0 0 auto; }
+.fav-cfg-item select { flex: 1; min-width: 0; height: 30px; padding: 0 8px; font: inherit; font-size: 13px; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); }
 
 /* pages */
 #viewport { position: relative; flex: 1 1 auto; overflow: hidden; }

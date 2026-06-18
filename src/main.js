@@ -458,7 +458,8 @@ ipcMain.handle('panel:get-state', () => {
     handleOffset: cfg.handleOffset, handleLength: cfg.handleLength, handleThickness: cfg.handleThickness,
     theme: cfg.theme, accent: cfg.accent, navStyle: cfg.navStyle, pageWidth: cfg.pageWidth,
     handleColor: cfg.handleColor, handleOpacity: cfg.handleOpacity, handleShape: cfg.handleShape, handleImage: cfg.handleImage,
-    alwaysOpen: cfg.alwaysOpen, journalHash: cfg.journalHash
+    alwaysOpen: cfg.alwaysOpen, journalHash: cfg.journalHash,
+    fontScale: cfg.fontScale, favorites: cfg.favorites
   };
 });
 

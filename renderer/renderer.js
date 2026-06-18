@@ -90,13 +90,15 @@ async function init() {
   applyTheme(cfg.theme, cfg.accent);
   applyWidgetOpacity(cfg.widgetOpacity);
   applyPanelOpacity(cfg.opacity);
+  applyFontScale();
 
-  document.getElementById('add-widget').onclick = buildPalette;
+  document.getElementById('add-widget').onclick = () => buildPalette();
   document.getElementById('open-settings').onclick = buildSettings;
   document.getElementById('prev').onclick = () => gotoPage(page - 1, true);
   document.getElementById('next').onclick = () => gotoPage(page + 1, true);
 
   buildPages();
+  renderFavorites();
   setupGrip();
   window.addEventListener('resize', relayout);
   window.edgeAPI.onState(onState);
@@ -106,6 +108,7 @@ async function initPin(id) {
   try { cfg = await window.edgeAPI.getState(); } catch (e) { cfg = { theme: 'dark', accent: '#6366f1' }; }
   applyTheme(cfg.theme, cfg.accent);
   applyWidgetOpacity(cfg.widgetOpacity);
+  applyFontScale();
   document.documentElement.style.setProperty('--panel-alpha', '100%');
   const pin = await window.edgeAPI.pinGet(id);
   if (!pin || !pin.w) { document.body.innerHTML = '<p class="w-stub" style="padding:14px">위젯을 찾을 수 없습니다.</p>'; return; }
@@ -372,18 +375,54 @@ function deletePageById(id) {
 function openOverlay() { document.getElementById('overlay').classList.remove('hidden'); }
 function closeOverlay() { document.getElementById('overlay').classList.add('hidden'); }
 
-function buildPalette() {
+function buildPalette(onPick) {
   const card = document.getElementById('overlay-card');
+  const pick = typeof onPick === 'function' ? onPick : null;
   const items = Object.keys(WIDGETS).filter((k) => k !== 'unknown').map((k) => {
     const w = WIDGETS[k];
     return '<button class="palette-item" data-t="' + k + '">' + (ICONS[w.icon] || '') +
       '<span>' + w.name + '</span>' + (w.soon ? '<span class="soon">곧 추가</span>' : '') + '</button>';
   }).join('');
   card.innerHTML = '<div class="overlay-head"><button class="iconbtn" id="pal-back" aria-label="뒤로">' + ICONS.back +
-    '</button><h2>위젯 추가</h2></div><div class="overlay-body"><div class="palette-grid">' + items + '</div></div>';
+    '</button><h2>' + (pick ? '즐겨찾기 지정' : '위젯 추가') + '</h2></div><div class="overlay-body"><div class="palette-grid">' + items + '</div></div>';
   document.getElementById('pal-back').onclick = closeOverlay;
-  card.querySelectorAll('.palette-item').forEach((b) => { b.onclick = () => addWidget(b.dataset.t); });
+  card.querySelectorAll('.palette-item').forEach((b) => { b.onclick = () => { if (pick) pick(b.dataset.t); else addWidget(b.dataset.t); }; });
   openOverlay();
+}
+
+function applyFontScale() { try { window.edgeAPI.setZoom(cfg.fontScale != null ? cfg.fontScale : 1); } catch (_) {} }
+
+// 헤더 즐겨찾기 버튼(1·2·3): 지정된 위젯을 클릭 한 번에 추가, 빈 슬롯은 클릭 시 위젯 선택.
+function renderFavorites() {
+  const bar = document.getElementById('fav-bar');
+  if (!bar) return;
+  const favs = Array.isArray(cfg.favorites) ? cfg.favorites : [];
+  bar.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const type = favs[i];
+    const def = (type && type !== 'unknown' && WIDGETS[type]) ? WIDGETS[type] : null;
+    const b = el('button', 'iconbtn fav-btn' + (def ? '' : ' empty'));
+    b.title = def ? ('즐겨찾기: ' + def.name + ' 추가') : ('즐겨찾기 ' + (i + 1) + ' — 클릭해서 위젯 지정');
+    b.innerHTML = def ? (ICONS[def.icon] || ICONS.plus) : ('<span class="fav-num">' + (i + 1) + '</span>');
+    b.onclick = () => {
+      if (def) { addWidget(type); b.classList.add('added'); setTimeout(() => b.classList.remove('added'), 400); }
+      else buildPalette((t) => assignFavorite(i, t));
+    };
+    bar.appendChild(b);
+  }
+}
+function setFavorite(i, type) {
+  if (!Array.isArray(cfg.favorites)) cfg.favorites = [];
+  while (cfg.favorites.length < 3) cfg.favorites.push(null);
+  cfg.favorites[i] = type || null;
+  window.edgeAPI.setPrefs({ favorites: cfg.favorites });
+  renderFavorites();
+}
+function assignFavorite(i, type) { setFavorite(i, type); closeOverlay(); }
+function favOptions(cur) {
+  return '<option value=""' + (!cur ? ' selected' : '') + '>— 없음 —</option>' +
+    Object.keys(WIDGETS).filter((k) => k !== 'unknown').map((k) =>
+      '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + WIDGETS[k].name + '</option>').join('');
 }
 
 function seg(opts, cur) {
@@ -416,6 +455,10 @@ function buildSettings() {
     '<div class="set-row"><label class="set-label">테마</label><div class="theme-grid" id="st-theme">' + themeTiles(cfg.theme) + '</div></div>' +
     '<div class="set-row"><label class="set-label">강조색</label><div class="swatches" id="st-accent">' +
       accents.map((c) => '<span class="swatch' + (c === cfg.accent ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '"></span>').join('') + '</div></div>' +
+    '<div class="set-row"><label class="set-label">글자 크기 <span id="o-fs"></span></label><input type="range" id="st-fs" min="80" max="150" step="5"></div>' +
+    '<div class="set-row"><label class="set-label">즐겨찾기 버튼 (헤더 ★)</label><div class="fav-config" id="st-fav">' +
+      [0, 1, 2].map((i) => '<label class="fav-cfg-item"><span>' + (i + 1) + '</span><select class="fav-sel" data-i="' + i + '">' + favOptions((cfg.favorites || [])[i]) + '</select></label>').join('') +
+    '</div></div>' +
     '<div class="set-row"><label class="set-label">페이지 넘김 표시</label><div class="seg" id="st-nav">' + seg(navOpts, cfg.navStyle) + '</div></div>' +
     '<div class="set-row"><label class="set-label">붙일 위치</label><div class="seg" id="st-edge">' + seg(edgeOpts, cfg.edge) + '</div></div>' +
     '<div class="set-row"><label class="set-label">크기 <span id="o-size"></span></label><input type="range" id="st-size" min="200" max="640" step="2"></div>' +
@@ -479,6 +522,9 @@ function wireSettings() {
       document.querySelectorAll('#st-accent .swatch').forEach((x) => x.classList.toggle('on', x === s));
     };
   });
+
+  rangeWire('st-fs', 'o-fs', Math.round((cfg.fontScale != null ? cfg.fontScale : 1) * 100), '%', (v) => { cfg.fontScale = v / 100; applyFontScale(); window.edgeAPI.setPrefs({ fontScale: v / 100 }); });
+  document.querySelectorAll('#st-fav .fav-sel').forEach((sel) => { sel.onchange = () => setFavorite(+sel.dataset.i, sel.value); });
 
   // size: apply on release only (live-resizing the panel that contains the slider
   // creates a feedback loop that snaps the value to the minimum)

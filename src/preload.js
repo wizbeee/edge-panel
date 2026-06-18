@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('edgeAPI', {
   // main -> renderer
@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld('edgeAPI', {
   getLayout: () => ipcRenderer.invoke('layout:get'),
   setLayout: (l) => ipcRenderer.send('layout:set', l),
   setPrefs: (patch) => ipcRenderer.send('prefs:set', patch),
+  setZoom: (f) => { try { webFrame.setZoomFactor(f || 1); } catch (_) {} },
   clipList: () => ipcRenderer.invoke('clip:list'),
   clipCopy: (id) => ipcRenderer.send('clip:copy', id),
   clipRemove: (id) => ipcRenderer.send('clip:remove', id),

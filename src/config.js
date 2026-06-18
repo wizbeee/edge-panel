@@ -30,7 +30,9 @@ const DEFAULTS = {
   handleShape: 'bar',      // 'bar' | 'rounded' | 'pill'
   handleImage: null,       // optional data URL used as the handle background
   alwaysOpen: false,       // keep the panel open (disable auto-close)
-  journalHash: ''          // password hash for the gratitude/praise journals
+  journalHash: '',         // password hash for the gratitude/praise journals
+  fontScale: 1,            // UI/text zoom factor (0.8–1.5)
+  favorites: []            // header favorite buttons: widget type per slot (up to 3)
 };
 
 let cache = null;

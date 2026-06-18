@@ -1,6 +1,6 @@
 {
   "name": "edge-panel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Windows edge panel — Samsung Galaxy Edge Panel style slide-in launcher",
   "main": "src/main.js",
   "scripts": {
